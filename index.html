@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise for Aisha</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0d0006; /* Почти черный, малиновый оттенок */
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 1. Обратный отсчет (Как в видео) */
+        #countdown {
+            position: absolute;
+            font-size: 10rem;
+            color: #ff0054;
+            font-weight: bold;
+            z-index: 20;
+            opacity: 1;
+            transition: opacity 0.5s;
+        }
+
+        /* 2. Дождь Матрицы (Малиновый) */
+        #matrixCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            display: none; /* Пока не пойдет дождь */
+        }
+
+        /* 3. Контейнер для Сердца (Фото) */
+        .heart-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            z-index: 10;
+            display: none; /* Пока не появится */
+        }
+
+        .photo {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            border: 2px solid #ff0054;
+            object-fit: cover;
+            box-shadow: 0 0 15px #ff0054;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .photo.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="countdown"></div>
+
+    <canvas id="matrixCanvas"></canvas>
+
+    <div class="heart-container" id="heartContainer">
+        </div>
+
+    <script>
+        const countdownEl = document.getElementById('countdown');
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        const heartContainer = document.getElementById('heartContainer');
+
+        // --- 1. ЛОГИКА ОБРАТНОГО ОТСЧЕТА ---
+        let count = 3;
+        function startCountdown() {
+            countdownEl.innerText = count;
+            if (count > 0) {
+                count--;
+                setTimeout(startCountdown, 1000);
+            } else {
+                countdownEl.style.opacity = 0;
+                setTimeout(() => {
+                    countdownEl.style.display = 'none';
+                    startMatrixRain();
+                }, 500);
+            }
+        }
+
+        // --- 2. ЛОГИКА МАЛИНОВОГО ДОЖДЯ ---
+        function startMatrixRain() {
+            canvas.style.display = 'block';
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const alphabet = "HBDYAISHA❤️HAPPYBIRTHDAY❤️愛";
+            const fontSize = 16;
+            const columns = canvas.width / fontSize;
+            const rainDrops = [];
+
+            for (let x = 0; x < columns; x++) {
+                rainDrops[x] = 1;
+            }
+
+            function draw() {
+                // Шлейф
+                ctx.fillStyle = "rgba(13, 0, 6, 0.1)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = "#ff0054"; // Яркий малиновый
+                ctx.font = fontSize + "px monospace";
+
+                for (let i = 0; i < rainDrops.length; i++) {
+                    const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                    ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+
+                    if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                        rainDrops[i] = 0;
+                    }
+                    rainDrops[i]++;
+                }
+            }
+            setInterval(draw, 30);
+            setTimeout(showPhotos, 1000); // Фото через секунду после дождя
+        }
+
+        // --- 3. ЛОГИКА СЕРДЦА ИЗ ФОТО ---
+        function showPhotos() {
+            heartContainer.style.display = 'flex';
+
+            // Координаты (x, y) для формы сердца
+            const coords = [
+                {x: 0, y: -90}, {x: -45, y: -120}, {x: 45, y: -120},
+                {x: -90, y: -90}, {x: 90, y: -90},
+                {x: -110, y: -45}, {x: 110, y: -45},
+                {x: -90, y: 10}, {x: 90, y: 10},
+                {x: -45, y: 65}, {x: 45, y: 65}, {x: 0, y: 110}
+            ];
+
+            // !!! ЗАМЕНИ ССЫЛКИ НА СВОИ ФОТО !!!
+            const photoUrls = [
+                "photo1.png",
+                "photo2.png",
+                "photo3.png",
+                "photo4.png",
+                "photo5.png",
+                "photo6.png",
+                "photo7.png",
+                "photo8.png",
+                "photo9.png",
+                "photo10.png",
+                "photo11.png",
+                "photo5.png"
+            ];
+
+            coords.forEach((pos, index) => {
+                const img = document.createElement('img');
+                img.src = photoUrls[index % photoUrls.length];
+                img.className = 'photo';
+                // Центрируем каждое фото
+                img.style.left = `calc(50% + ${pos.x}px - 40px)`;
+                img.style.top = `calc(50% + ${pos.y}px - 40px)`;
+                heartContainer.appendChild(img);
+
+                // Появление с задержкой (как в видео)
+                setTimeout(() => {
+                    img.classList.add('show');
+                }, index * 200); // 200ms между каждым фото
+            });
+        }
+
+        // Запуск
+        window.onload = startCountdown;
+    </script>
+</body>
+</html>
